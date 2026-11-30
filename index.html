@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>六合彩・統計與參考組合</title>
+    <style>
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+        body { background: #f5f7fb; margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .app { max-width: 1200px; width: 100%; background: white; border-radius: 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.08); padding: 24px 20px 28px; }
+        h1 { font-size: 1.7rem; margin: 0 0 6px; color: #1a2b4c; font-weight: 700; }
+        .subhead { color: #5e6f8d; margin-top: 0; margin-bottom: 18px; font-size: 0.95rem; border-left: 4px solid #3b7cff; padding-left: 12px; background: #f0f5ff; line-height: 1.4; border-radius: 0 10px 10px 0; padding: 8px 14px; }
+        .stats-compact { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; background: #f8faff; border-radius: 16px; padding: 14px 16px; border: 1px solid #e2eaf8; }
+        .stats-compact .stat-block { flex: 1 1 180px; min-width: 160px; }
+        .stats-compact .stat-block h4 { margin: 0 0 6px 0; font-size: 0.8rem; font-weight: 600; color: #5f7192; text-transform: uppercase; letter-spacing: 0.03em; }
+        .mini-row { display: flex; justify-content: space-between; font-size: 0.85rem; color: #1d2b42; margin-bottom: 3px; }
+        .mini-row .label { color: #6b7d9e; }
+        .mini-row .value { font-weight: 600; }
+        .mini-bar { height: 5px; background: #e2e9f2; border-radius: 20px; margin: 3px 0 5px; overflow: hidden; }
+        .mini-bar-fill { height: 100%; border-radius: 20px; background: #3b7cff; width: 0%; }
+        .badge-sm { background: #eef3fe; color: #1e3d7c; font-weight: 600; padding: 2px 10px; border-radius: 20px; font-size: 0.75rem; border: 1px solid #c9d9ff; display: inline-flex; align-items: center; gap: 4px; margin: 2px; }
+        .badge-sm span { background: #3b7cff; color: white; border-radius: 50%; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.7rem; }
+        .consecutive-sm { font-size: 0.85rem; color: #5a4a2e; background: #fff6e5; padding: 4px 10px; border-radius: 12px; border-left: 3px solid #f5a623; }
+        .draw-history { background: #f8faff; border-radius: 16px; padding: 12px 16px; margin-bottom: 18px; border: 1px solid #dce6f5; }
+        .draw-history h3 { margin: 0 0 8px 0; font-size: 0.9rem; color: #2e3f5c; font-weight: 600; }
+        .draw-item { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin-bottom: 4px; font-size: 0.85rem; }
+        .draw-date { color: #5f7192; min-width: 80px; font-weight: 500; }
+        .draw-number { background: #edf2fe; padding: 2px 8px; border-radius: 16px; font-weight: 500; color: #1d2b42; font-size: 0.8rem; }
+        .draw-special { background: #fff3d9; padding: 2px 8px; border-radius: 16px; font-weight: 600; color: #b36b00; font-size: 0.8rem; }
+        .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 14px; }
+        @media (max-width: 700px) { .columns { grid-template-columns: 1fr; } }
+        .input-group { display: flex; flex-direction: column; gap: 4px; }
+        .input-group label { font-weight: 600; color: #2e3f5c; font-size: 0.9rem; }
+        .input-group input { padding: 8px 14px; border-radius: 30px; border: 1px solid #d0ddef; font-size: 0.9rem; background: white; transition: border 0.15s; }
+        .input-group input:focus { outline: none; border-color: #3b7cff; box-shadow: 0 0 0 3px rgba(59,124,255,0.1); }
+        .input-group .hint { font-size: 0.75rem; color: #8a9ab5; }
+        .option-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 10px 16px; background: #f8faff; border-radius: 14px; border: 1px solid #e2eaf8; font-size: 0.9rem; flex-wrap: wrap; }
+        .option-row label { display: flex; align-items: center; gap: 8px; cursor: pointer; color: #2e3f5c; font-weight: 500; }
+        .option-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: #3b7cff; cursor: pointer; }
+        .flex-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+        .btn { background: white; border: 1px solid #cbd9f0; color: #1f3a6b; padding: 8px 18px; border-radius: 40px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.15s; margin-right: 6px; }
+        .btn:hover { background: #f2f7ff; border-color: #3b7cff; }
+        .btn-primary { background: #3b7cff; color: white; border: none; }
+        .btn-primary:hover { background: #2563e5; }
+        .combo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin: 16px 0 10px; }
+        .combo-card { background: white; border-radius: 18px; padding: 12px 16px; border: 1px solid #e2eaf8; box-shadow: 0 4px 10px rgba(0,30,60,0.03); display: flex; flex-direction: column; }
+        .combo-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .combo-index { font-weight: 700; color: #3b7cff; background: #e9f0ff; padding: 2px 12px; border-radius: 30px; font-size: 0.8rem; }
+        .ball-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+        .ball { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; background: #f2f5fc; color: #1f2e4a; border: 1px solid #d3dff2; }
+        .ball.red { background: #ffeaea; border-color: #ffb3b3; color: #b32222; }
+        .ball.blue { background: #e5f0ff; border-color: #9bc3ff; color: #1452b3; }
+        .ball.green { background: #e5f7e5; border-color: #9fd89f; color: #1f7a1f; }
+        .combo-meta { font-size: 0.75rem; color: #6881a6; display: flex; gap: 12px; margin-top: 6px; border-top: 1px dashed #d9e2f0; padding-top: 8px; }
+        .note { background: #f1f6fe; border-radius: 14px; padding: 12px 18px; color: #3d5273; font-size: 0.85rem; margin-top: 24px; border: 1px solid #d7e3fa; }
+        .footer { margin-top: 24px; text-align: center; font-size: 0.75rem; color: #8a9ab5; }
+        .loading { text-align: center; padding: 20px; color: #8a9ab5; }
+    </style>
+</head>
+<body>
+<div class="app">
+    <h1>🎱 六合彩・統計與參考組合</h1>
+    <div class="subhead">根據最近5期攪珠結果自動分析，生成10組6個號碼的參考組合。</div>
+    <div class="loading" id="loading">載入最新開獎資料中…</div>
+    <div class="draw-history" id="drawHistory" style="display:none;"></div>
+    <div class="stats-compact" id="statsCompact" style="display:none;"></div>
+    <div class="columns" id="inputArea" style="display:none;">
+        <div class="input-group">
+            <label>🍀 幸運號碼（多個用 、 , ; 空格 換行）</label>
+            <input type="text" id="luckyInput" placeholder="例如：11, 22, 33" value="">
+            <div class="hint">這些號碼會優先出現</div>
+        </div>
+        <div class="input-group">
+            <label>🚫 排除號碼（多個用 、 , ; 空格 換行）</label>
+            <input type="text" id="excludeInput" placeholder="例如：1, 2, 3" value="">
+            <div class="hint">這些號碼不會出現</div>
+        </div>
+    </div>
+    <div class="option-row" id="optionArea" style="display:none;">
+        <label><input type="checkbox" id="useRecentCheckbox" checked> 📅 使用最近5期開獎號碼作參考（加權）</label>
+        <span style="color:#8a9ab5; font-size:0.8rem;">若三者皆未啟用，將從 1–49 均勻隨機選號</span>
+    </div>
+    <div class="flex-row" id="btnArea" style="display:none;">
+        <div>
+            <button class="btn btn-primary" id="regenerateBtn">🔄 重新生成組合</button>
+            <button class="btn" id="resetBtn">重置輸入</button>
+        </div>
+    </div>
+    <div id="comboContainer" class="combo-grid"></div>
+    <div class="note">⚠️ 六合彩每次攪珠獨立隨機，歷史統計不具預測效力，以上組合僅供參考。</div>
+    <div class="footer" id="footer">載入中…</div>
+</div>
+
+<script>
+    let PERIODS = [];
+    let currentCombos = [];
+
+    const RED = new Set([1,2,7,8,12,13,18,19,23,24,29,30,34,35,40,45,46]);
+    const BLUE = new Set([3,4,9,10,14,15,20,25,26,31,36,37,41,42,47,48]);
+    const GREEN = new Set([5,6,11,16,17,21,22,27,28,32,33,38,39,43,44,49]);
+
+    function getColor(num) {
+        if (RED.has(num)) return 'red';
+        if (BLUE.has(num)) return 'blue';
+        if (GREEN.has(num)) return 'green';
+        return '';
+    }
+
+    function parseNumbers(input) {
+        if (!input) return [];
+        const cleaned = input.replace(/[、,;；，]/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!cleaned) return [];
+        return cleaned.split(' ').map(s => parseInt(s, 10)).filter(n => !isNaN(n) && n >= 1 && n <= 49);
+    }
+
+    function getAllNumbers() { return PERIODS.flatMap(p => p.numbers); }
+
+    function calcIntervalStats() {
+        const all = getAllNumbers();
+        const intervals = [
+            { label:'1–9', min:1, max:9, count:0 }, { label:'10–19', min:10, max:19, count:0 },
+            { label:'20–29', min:20, max:29, count:0 }, { label:'30–39', min:30, max:39, count:0 },
+            { label:'40–49', min:40, max:49, count:0 }
+        ];
+        all.forEach(n => { for (let iv of intervals) { if (n >= iv.min && n <= iv.max) iv.count++; } });
+        const total = all.length;
+        intervals.forEach(iv => iv.percent = ((iv.count / total) * 100).toFixed(1));
+        return { intervals, total };
+    }
+
+    function calcColorStats() {
+        const all = getAllNumbers();
+        let red=0, blue=0, green=0;
+        all.forEach(n => { const c=getColor(n); if(c==='red') red++; else if(c==='blue') blue++; else if(c==='green') green++; });
+        const total = all.length;
+        return [
+            { name:'紅波', count:red, percent:((red/total)*100).toFixed(1), color:'#e03e3e' },
+            { name:'藍波', count:blue, percent:((blue/total)*100).toFixed(1), color:'#3b7cff' },
+            { name:'綠波', count:green, percent:((green/total)*100).toFixed(1), color:'#2e9b4a' }
+        ];
+    }
+
+    function findRepeated() {
+        const freq = {};
+        PERIODS.forEach(p => p.numbers.forEach(n => freq[n] = (freq[n]||0)+1));
+        return Object.entries(freq).filter(([_,c]) => c>=2).map(([n,c]) => ({ num:parseInt(n), count:c })).sort((a,b)=>a.num-b.num);
+    }
+
+    function findConsecutive() {
+        const results = [];
+        PERIODS.forEach(p => {
+            const sorted = [...p.numbers].sort((a,b)=>a-b);
+            const pairs = [];
+            for (let i=0; i<sorted.length-1; i++) if (sorted[i+1]-sorted[i]===1) pairs.push([sorted[i], sorted[i+1]]);
+            if (pairs.length) results.push({ date:p.date, pairs });
+        });
+        return results;
+    }
+
+    function uniformRandomSample(excludeNums = []) {
+        const excludeSet = new Set(excludeNums);
+        const available = [];
+        for (let n = 1; n <= 49; n++) if (!excludeSet.has(n)) available.push(n);
+        if (available.length < 6) return available.slice(0, 6);
+        const shuffled = [...available].sort(() => Math.random() - 0.5);
+        return shuffled.slice(0, 6).sort((a,b) => a - b);
+    }
+
+    function getNumberPool(luckyNums=[], excludeNums=[], useRecent=true) {
+        const excludeSet = new Set(excludeNums);
+        const luckySet = new Set(luckyNums);
+        let pool = [];
+        if (useRecent) {
+            const freq = {};
+            getAllNumbers().forEach(n => freq[n] = (freq[n]||0)+1);
+            for (let [num,count] of Object.entries(freq)) {
+                const n = parseInt(num);
+                if (excludeSet.has(n)) continue;
+                let weight = count;
+                if (luckySet.has(n)) weight += 3;
+                for (let i=0; i<weight; i++) pool.push(n);
+            }
+        } else {
+            for (let n = 1; n <= 49; n++) {
+                if (excludeSet.has(n)) continue;
+                let weight = luckySet.has(n) ? 4 : 1;
+                for (let i=0; i<weight; i++) pool.push(n);
+            }
+        }
+        if (new Set(pool).size < 6) {
+            for (let n = 1; n <= 49; n++) {
+                if (!excludeSet.has(n) && !pool.includes(n)) {
+                    pool.push(n);
+                    if (new Set(pool).size >= 6) break;
+                }
+            }
+        }
+        return pool;
+    }
+
+    function weightedSample(pool, k) {
+        const shuffled = [...pool].sort(() => Math.random()-0.5);
+        const seen = new Set(); const result = [];
+        for (let num of shuffled) { if (!seen.has(num)) { seen.add(num); result.push(num); if (result.length===k) break; } }
+        if (result.length < k) { for (let n=1; n<=49; n++) { if (!seen.has(n)) { seen.add(n); result.push(n); if (result.length===k) break; } } }
+        return result.sort((a,b)=>a-b);
+    }
+
+    function generateCombos(luckyNums=[], excludeNums=[], useRecent=true) {
+        if (luckyNums.length === 0 && excludeNums.length === 0 && !useRecent) {
+            const combos = [];
+            for (let i = 0; i < 10; i++) combos.push(uniformRandomSample(excludeNums));
+            return combos;
+        }
+        const pool = getNumberPool(luckyNums, excludeNums, useRecent);
+        const repeatedSet = new Set(findRepeated().map(r=>r.num));
+        const luckySet = new Set(luckyNums);
+        const excludeSet = new Set(excludeNums);
+        const candidates = []; const maxAttempts = 3000; let attempts = 0;
+        const targetIntervalRatio = { '1-9':0.167, '10-19':0.300, '20-29':0.133, '30-39':0.167, '40-49':0.233 };
+
+        function evaluateCombo(nums) {
+            let score = 0;
+            if (nums.some(n => excludeSet.has(n))) return -Infinity;
+            if (useRecent) {
+                const intervals = [
+                    { min:1, max:9, target:targetIntervalRatio['1-9'] }, { min:10, max:19, target:targetIntervalRatio['10-19'] },
+                    { min:20, max:29, target:targetIntervalRatio['20-29'] }, { min:30, max:39, target:targetIntervalRatio['30-39'] },
+                    { min:40, max:49, target:targetIntervalRatio['40-49'] }
+                ];
+                intervals.forEach(iv => {
+                    const count = nums.filter(n => n>=iv.min && n<=iv.max).length;
+                    const expected = iv.target * 6;
+                    score -= Math.abs(count - expected) * 1.5;
+                });
+                score += nums.filter(n => repeatedSet.has(n)).length * 2.0;
+                const sorted = [...nums].sort((a,b)=>a-b); let cp = 0;
+                for (let i=0; i<sorted.length-1; i++) if (sorted[i+1]-sorted[i]===1) cp++;
+                score += cp * 1.0;
+                if (nums.includes(21) && nums.includes(22)) score += 1.2;
+            }
+            score += nums.filter(n => luckySet.has(n)).length * 5.0;
+            if (useRecent && nums.filter(n=>repeatedSet.has(n)).length === 6) score -= 2;
+            return score;
+        }
+
+        while (candidates.length < 300 && attempts < maxAttempts) {
+            attempts++;
+            const sample = weightedSample(pool, 6).sort((a,b)=>a-b);
+            if (sample.some(n => excludeSet.has(n))) continue;
+            const key = sample.join(',');
+            if (!candidates.some(c => c.key === key)) candidates.push({ nums:sample, key, score:evaluateCombo(sample) });
+        }
+        candidates.sort((a,b)=>b.score - a.score);
+        const selected = []; const selectedKeys = new Set();
+        for (let cand of candidates) {
+            if (selected.length >= 10) break;
+            const tooSimilar = selected.some(sel => sel.nums.filter(n => cand.nums.includes(n)).length >= 5);
+            if (!tooSimilar && cand.score > -Infinity) { selected.push(cand); selectedKeys.add(cand.key); }
+        }
+        while (selected.length < 10) {
+            let sample, key, tries = 0;
+            do { sample = weightedSample(pool, 6).sort((a,b)=>a-b); key = sample.join(','); tries++; if (tries>500) break; }
+            while (selectedKeys.has(key) || sample.some(n => excludeSet.has(n)));
+            selected.push({ nums:sample, key, score:0 }); selectedKeys.add(key);
+        }
+        return selected.map(s => s.nums);
+    }
+
+    function renderDrawHistory() {
+        const container = document.getElementById('drawHistory');
+        container.innerHTML = `<h3>📅 最近5期開獎號碼</h3>` +
+            PERIODS.slice(0,5).map(p => `<div class="draw-item">
+                <span class="draw-date">${p.date}</span>
+                ${p.numbers.map(n => `<span class="draw-number">${n}</span>`).join('')}
+                <span style="color:#8a9ab5;">+</span>
+                <span class="draw-special">${p.special}</span>
+            </div>`).join('');
+        container.style.display = 'block';
+    }
+
+    function renderStatsCompact() {
+        const { intervals } = calcIntervalStats();
+        const colors = calcColorStats();
+        const repeated = findRepeated();
+        const consec = findConsecutive();
+        const intervalHtml = intervals.map(iv => `
+            <div class="mini-row"><span class="label">${iv.label}</span><span class="value">${iv.count}次 (${iv.percent}%)</span></div>
+            <div class="mini-bar"><div class="mini-bar-fill" style="width:${iv.percent}%"></div></div>
+        `).join('');
+        const colorHtml = colors.map(c => `
+            <div class="mini-row"><span class="label">${c.name}</span><span class="value">${c.count}次 (${c.percent}%)</span></div>
+            <div class="mini-bar"><div class="mini-bar-fill" style="width:${c.percent}%; background:${c.color};"></div></div>
+        `).join('');
+        const repeatedHtml = repeated.length
+            ? repeated.map(r => `<span class="badge-sm">${r.num} <span>${r.count}</span></span>`).join('')
+            : '<span style="font-size:0.8rem;color:#8a9ab5;">無</span>';
+        const consecHtml = consec.length
+            ? consec.map(c => `<span class="consecutive-sm">${c.date}：${c.pairs.map(p=>`${p[0]}–${p[1]}`).join('、')}</span>`).join(' ')
+            : '<span style="font-size:0.8rem;color:#8a9ab5;">無連續號碼</span>';
+        document.getElementById('statsCompact').innerHTML = `
+            <div class="stat-block"><h4>📊 區間比重</h4>${intervalHtml}</div>
+            <div class="stat-block"><h4>🎨 波色比例</h4>${colorHtml}</div>
+            <div class="stat-block"><h4>🔁 重複號碼</h4>${repeatedHtml}</div>
+            <div class="stat-block"><h4>🔗 連續號碼</h4>${consecHtml}</div>
+        `;
+        document.getElementById('statsCompact').style.display = 'flex';
+    }
+
+    function renderCombos(combos, luckyNums=[], excludeNums=[]) {
+        const container = document.getElementById('comboContainer');
+        const luckySet = new Set(luckyNums);
+        const repeatedSet = new Set(findRepeated().map(r=>r.num));
+        container.innerHTML = combos.map((nums, idx) => {
+            const sorted = [...nums].sort((a,b)=>a-b);
+            let hasConsecutive = false;
+            for (let i=0; i<sorted.length-1; i++) if (sorted[i+1]-sorted[i]===1) { hasConsecutive = true; break; }
+            const repeatedInCombo = sorted.filter(n => repeatedSet.has(n)).length;
+            const luckyInCombo = sorted.filter(n => luckySet.has(n)).length;
+            const ballsHtml = sorted.map(n => {
+                const colorClass = getColor(n);
+                const isLucky = luckySet.has(n);
+                return `<div class="ball ${colorClass}" style="${isLucky ? 'box-shadow:0 0 0 3px #f5b342;' : ''}">${n}</div>`;
+            }).join('');
+            const intervalCount = new Set(sorted.map(n => {
+                if (n<=9) return '1-9'; if (n<=19) return '10-19'; if (n<=29) return '20-29'; if (n<=39) return '30-39'; return '40-49';
+            })).size;
+            return `<div class="combo-card">
+                <div class="combo-header">
+                    <span class="combo-index">組合 ${idx+1}</span>
+                    <span style="font-size:0.75rem; color:#5f7192;">${hasConsecutive ? '🔗 有連續' : '— 無連續'}</span>
+                </div>
+                <div class="ball-row">${ballsHtml}</div>
+                <div class="combo-meta">
+                    <span>重複：${repeatedInCombo}</span>
+                    <span>幸運：${luckyInCombo}</span>
+                    <span>區間：${intervalCount}</span>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    function refreshCombos(newCombos=null) {
+        const luckyNums = parseNumbers(document.getElementById('luckyInput').value);
+        const excludeNums = parseNumbers(document.getElementById('excludeInput').value);
+        const useRecent = document.getElementById('useRecentCheckbox').checked;
+        currentCombos = newCombos || generateCombos(luckyNums, excludeNums, useRecent);
+        renderCombos(currentCombos, luckyNums, excludeNums);
+    }
+
+    function showUI() {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('inputArea').style.display = 'grid';
+        document.getElementById('optionArea').style.display = 'flex';
+        document.getElementById('btnArea').style.display = 'flex';
+        renderDrawHistory();
+        renderStatsCompact();
+        refreshCombos();
+    }
+
+    async function loadData() {
+        try {
+            const res = await fetch('latest5.json?t=' + Date.now());
+            if (!res.ok) throw new Error('無法讀取資料');
+            PERIODS = await res.json();
+            if (!Array.isArray(PERIODS) || PERIODS.length === 0) throw new Error('資料格式錯誤');
+            document.getElementById('footer').textContent = '資料來源：latest5.json · 更新時間：' + new Date().toLocaleString('zh-HK');
+            showUI();
+        } catch (err) {
+            // 若讀取失敗，使用內建備用資料
+            console.warn('讀取 latest5.json 失敗，使用內建備用資料：', err);
+            PERIODS = [
+                { date: '2026/11/19', numbers: [12, 18, 32, 45, 47, 49], special: 41 },
+                { date: '2026/11/17', numbers: [4, 7, 18, 30, 42, 45], special: 36 },
+                { date: '2026/11/12', numbers: [20, 24, 33, 37, 42, 46], special: 13 },
+                { date: '2026/11/10', numbers: [3, 11, 13, 15, 17, 24], special: 19 },
+                { date: '2026/11/07', numbers: [11, 14, 17, 21, 22, 29], special: 40 }
+            ];
+            document.getElementById('footer').textContent = '使用內建備用資料（無法讀取 latest5.json）';
+            showUI();
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadData();
+        document.getElementById('regenerateBtn').addEventListener('click', () => refreshCombos());
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            document.getElementById('luckyInput').value = '';
+            document.getElementById('excludeInput').value = '';
+            document.getElementById('useRecentCheckbox').checked = true;
+            refreshCombos(generateCombos([], [], true));
+        });
+        document.getElementById('luckyInput').addEventListener('input', () => refreshCombos());
+        document.getElementById('excludeInput').addEventListener('input', () => refreshCombos());
+        document.getElementById('useRecentCheckbox').addEventListener('change', () => refreshCombos());
+    });
+</script>
+</body>
+</html>
